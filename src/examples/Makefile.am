@@ -1,6 +1,10 @@
 AM_CXXFLAGS = -I$(top_srcdir)/ $(WARNING_CXXFLAGS) $(PICKY_CXXFLAGS) $(HARDEN_CFLAGS) $(MISC_CXXFLAGS)
 AM_LDFLAGS  = $(HARDEN_LDFLAGS)
 
+if ENABLE_TUNNELING
+AM_CXXFLAGS += $(NGTCP2_CFLAGS)
+endif
+
 if BUILD_EXAMPLES
   noinst_PROGRAMS = encrypt decrypt ntester parse termemu benchmark
 endif

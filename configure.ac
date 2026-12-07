@@ -551,6 +551,24 @@ AS_IF([test "$enable_static_protobuf" = yes],
    AS_IF([test "$enable_static_libgcc" = yes],
      [AC_MSG_ERROR([--enable-static-libgcc requires --enable-static-protobuf])])])
 
+# Tunneling (optional ngtcp2)
+AC_ARG_ENABLE([tunneling],
+  [AS_HELP_STRING([--enable-tunneling],
+    [Enable tunneling support using ngtcp2 @<:@no@:>@])],
+  [enable_tunneling="$enableval"],
+  [enable_tunneling="no"])
+
+NGTCP2_CFLAGS=""
+NGTCP2_LIBS=""
+AS_IF([test x"$enable_tunneling" != xno], [
+  PKG_CHECK_MODULES([NGTCP2], [libngtcp2], [],
+    [AC_MSG_ERROR([--enable-tunneling was given but libngtcp2 was not found.])])
+  AC_DEFINE([USE_TUNNELING], [1], [Define if tunneling support is enabled.])
+])
+AM_CONDITIONAL([ENABLE_TUNNELING], [test x"$enable_tunneling" != xno])
+AC_SUBST([NGTCP2_CFLAGS])
+AC_SUBST([NGTCP2_LIBS])
+
 AC_MSG_CHECKING([whether protoc matches protobuf])
 cat > conftest.proto <<'EOF'
 syntax = "proto2";
@@ -607,4 +625,5 @@ AC_MSG_NOTICE([Warning CXXFLAGS:    $WARNING_CXXFLAGS])
 AC_MSG_NOTICE([Picky CXXFLAGS:      $PICKY_CXXFLAGS])
 AC_MSG_NOTICE([Harden CFLAGS:       $HARDEN_CFLAGS])
 AC_MSG_NOTICE([Cryptography:        $human_readable_cryptography_description])
+AC_MSG_NOTICE([Tunneling:           $enable_tunneling])
 AC_MSG_NOTICE([ =============================])

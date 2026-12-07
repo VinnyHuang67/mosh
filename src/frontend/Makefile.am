@@ -3,6 +3,11 @@ AM_CXXFLAGS = $(WARNING_CXXFLAGS) $(PICKY_CXXFLAGS) $(HARDEN_CFLAGS) $(MISC_CXXF
 AM_LDFLAGS  = $(HARDEN_LDFLAGS) $(CODE_COVERAGE_LIBS)
 LDADD = ../crypto/libmoshcrypto.a ../network/libmoshnetwork.a ../statesync/libmoshstatesync.a ../terminal/libmoshterminal.a ../util/libmoshutil.a ../protobufs/libmoshprotos.a -lm $(TINFO_LIBS) $(protobuf_LIBS) $(CRYPTO_LIBS)
 
+if ENABLE_TUNNELING
+AM_CPPFLAGS += $(NGTCP2_CFLAGS)
+LDADD += $(NGTCP2_LIBS)
+endif
+
 mosh_server_LDADD = $(LDADD)
 
 bin_PROGRAMS =
